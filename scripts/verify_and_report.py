@@ -99,6 +99,16 @@ def main():
         if not sim_path.exists():
             raise FileNotFoundError(f"Missing Vivado xsim output: {sim_path}")
 
+        # Load exact raw pre-2D-FFT Q1.15 IQ stimulus fed into FPGA (active 16x16 array)
+        n_elem = int(golden["n_elem"])
+        stim_path = SIM_DIR / f"stim_s{idx}.hex"
+        stim_u32 = parse_hex_u32(stim_path).astype(np.uint32).reshape(n_fft, n_fft)
+        active_u32 = stim_u32[:n_elem, :n_elem]
+        raw_i = (active_u32 & 0xFFFF).astype(np.int16).astype(np.float64) / 32767.0
+        raw_q = ((active_u32 >> 16) & 0xFFFF).astype(np.int16).astype(np.float64) / 32767.0
+        raw_mag = np.sqrt(raw_i ** 2 + raw_q ** 2)
+        raw_phase_deg = np.degrees(np.arctan2(raw_q, raw_i))
+
         hw_raw = parse_hex_u32(sim_path)
         assert hw_raw.size == n_fft * n_fft, f"Expected {n_fft*n_fft}, got {hw_raw.size}"
 
@@ -168,6 +178,11 @@ def main():
             "slice_v": round(float(v_axis[v_row]), 4),
             "hw_db": hw_db_r,
             "ref_db": ref_db_r,
+            "pre_i": np.round(raw_i, 4).tolist(),
+            "pre_q": np.round(raw_q, 4).tolist(),
+            "pre_mag": np.round(raw_mag, 4).tolist(),
+            "pre_phase_deg": np.round(raw_phase_deg, 1).tolist(),
+            "pre_abs_max": round(float(max(np.abs(raw_i).max(), np.abs(raw_q).max(), 0.05)), 3),
             "hw_slice_db": [round(x, 2) for x in hw_slice_db],
             "ref_slice_db": [round(x, 2) for x in ref_slice_db],
             "err_slice_db": [round(x, 3) for x in err_slice_db],
@@ -191,7 +206,7 @@ def main():
         "vivado_utilization": util,
         "vivado_timing": timing,
         "silicon_hil": silicon_hil,
-        "scenarios": [{k: v for k, v in r.items() if k not in ("hw_db", "ref_db", "hw_slice_db", "ref_slice_db", "err_slice_db")} for r in results],
+        "scenarios": [{k: v for k, v in r.items() if k not in ("hw_db", "ref_db", "pre_i", "pre_q", "pre_mag", "pre_phase_deg", "hw_slice_db", "ref_slice_db", "err_slice_db")} for r in results],
     }, indent=2))
 
     html = build_html(payload)
@@ -366,7 +381,27 @@ def build_html(payload: dict) -> str:
 
     <div class="plots-2col">
       <div class="plot-card">
-        <h3 class="plot-title">Vivado xsim Hardware Output (Fixed-Point xfft:9.1)</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <h3 class="plot-title" style="margin:0;">Pre-2D-FFT Raw Array Input (16×16 Element Grid)</h3>
+          <div style="display:flex;gap:5px;">
+            <button class="tab-btn active" id="preModeI" style="padding:3px 9px;font-size:0.76rem;">In-Phase I</button>
+            <button class="tab-btn" id="preModeQ" style="padding:3px 9px;font-size:0.76rem;">Quad Q</button>
+            <button class="tab-btn" id="preModeM" style="padding:3px 9px;font-size:0.76rem;">|IQ| Mag</button>
+          </div>
+        </div>
+        <p class="plot-caption">Exact quantized baseband IQ samples streamed into the FPGA before windowing and transform. Multi-target interference fringes collapse into crisp peaks after the spatial FFT.</p>
+        <div class="hm-frame"><div id="plotPreAmp" style="height: 360px;"></div></div>
+      </div>
+      <div class="plot-card">
+        <h3 class="plot-title">Pre-2D-FFT Element Phase ∠IQ (16×16 Array, λ/4 Pitch)</h3>
+        <p class="plot-caption">Wrapped spatial phase gradient across the quarter-wavelength array. A single target forms clean linear fringes, while multiple drones create a complex interference surface.</p>
+        <div class="hm-frame"><div id="plotPrePhase" style="height: 360px;"></div></div>
+      </div>
+    </div>
+
+    <div class="plots-2col">
+      <div class="plot-card">
+        <h3 class="plot-title">Post-2D-FFT: Vivado xsim Hardware Output (Fixed-Point xfft:9.1)</h3>
         <p class="plot-caption">Power heatmap in (u, v) direction cosines from RTL simulation. Dashed circle marks the u² + v² = 1 visible sky boundary.</p>
         <div class="hm-frame"><div id="plotHw" style="height: 410px;"></div></div>
       </div>
@@ -428,6 +463,8 @@ const THEMES = {{
 }};
 let theme = "dark";
 let activeIdx = 0;
+let preMode = "I";
+const elemIdx = Array.from({{length: DATA.n_elem}}, (_, i) => i);
 
 // Unit circle for visible sky (u^2 + v^2 = 1) inside [-2, 2] lambda/4 FFT grid
 const circU = [], circV = [];
@@ -496,6 +533,36 @@ function render() {{
   document.getElementById("k_sqnr").textContent = sc.sqnr_db.toFixed(1) + " dB";
   document.getElementById("k_nrmse").textContent = `NRMSE ${{sc.nrmse_pct.toFixed(4)}}% · Floor ${{sc.noise_floor_db}} dB`;
 
+  const preZ = preMode === "I" ? sc.pre_i : preMode === "Q" ? sc.pre_q : sc.pre_mag;
+  const preZmin = preMode === "M" ? 0 : -sc.pre_abs_max;
+  const preZmax = sc.pre_abs_max;
+  const preLbl = preMode === "I" ? "In-Phase I (Q1.15)" : preMode === "Q" ? "Quadrature Q (Q1.15)" : "Magnitude |IQ|";
+  document.getElementById("preModeI").classList.toggle("active", preMode === "I");
+  document.getElementById("preModeQ").classList.toggle("active", preMode === "Q");
+  document.getElementById("preModeM").classList.toggle("active", preMode === "M");
+
+  const preLayout = {{
+    paper_bgcolor: T.paper, plot_bgcolor: T.plot,
+    font: {{ color: T.ink, family: "Inter, system-ui, sans-serif", size: 12 }},
+    margin: {{ l: 50, r: 66, t: 12, b: 46 }},
+    xaxis: {{ title: "Element x (spacing = λ/4)", dtick: 2, scaleanchor: "y", gridcolor: T.grid, tickfont: {{ color: T.muted }} }},
+    yaxis: {{ title: "Element y (spacing = λ/4)", dtick: 2, gridcolor: T.grid, tickfont: {{ color: T.muted }} }}
+  }};
+
+  Plotly.react("plotPreAmp", [{{
+    type: "heatmap", x: elemIdx, y: elemIdx, z: preZ,
+    colorscale: PARULA, zmin: preZmin, zmax: preZmax,
+    colorbar: {{ title: {{ text: preLbl, side: "right" }}, thickness: 14, tickfont: {{ color: T.muted }} }},
+    hovertemplate: "Elem (x=%{{x}}, y=%{{y}})<br>" + preLbl + "=%{{z:.4f}}<extra></extra>"
+  }}], preLayout, {{ responsive: true, displaylogo: false }});
+
+  Plotly.react("plotPrePhase", [{{
+    type: "heatmap", x: elemIdx, y: elemIdx, z: sc.pre_phase_deg,
+    colorscale: PARULA, zmin: -180, zmax: 180,
+    colorbar: {{ title: {{ text: "Phase (deg)", side: "right" }}, thickness: 14, tickfont: {{ color: T.muted }} }},
+    hovertemplate: "Elem (x=%{{x}}, y=%{{y}})<br>Phase=%{{z:.1f}}°<extra></extra>"
+  }}], preLayout, {{ responsive: true, displaylogo: false }});
+
   const hmLayout = {{
     paper_bgcolor: T.paper, plot_bgcolor: T.plot,
     font: {{ color: T.ink, family: "Inter, system-ui, sans-serif", size: 12 }},
@@ -530,6 +597,10 @@ function render() {{
     yaxis: {{ title: "Power Error (dB)", gridcolor: T.grid, zerolinecolor: T.line, tickfont: {{ color: T.muted }} }}
   }}, {{ responsive: true, displaylogo: false }});
 }}
+
+document.getElementById("preModeI").onclick = () => {{ preMode = "I"; render(); }};
+document.getElementById("preModeQ").onclick = () => {{ preMode = "Q"; render(); }};
+document.getElementById("preModeM").onclick = () => {{ preMode = "M"; render(); }};
 
 document.getElementById("themeToggle").onclick = () => {{
   theme = theme === "dark" ? "light" : "dark";
