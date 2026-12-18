@@ -329,6 +329,13 @@ def build_html(payload: dict) -> str:
     background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border-strong);
     border-radius: 8px; padding: 8px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
   }}
+  .info-3col {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }}
+  @media (max-width: 920px) {{ .info-3col {{ grid-template-columns: 1fr; }} }}
+  .info-box {{
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }}
+  .info-box h3 {{ margin: 0 0 6px; font-size: 0.88rem; color: var(--accent); }}
+  .info-box p {{ margin: 0; font-size: 0.86rem; color: var(--ink-secondary); line-height: 1.5; }}
   .panel {{
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 12px; padding: 16px 18px; margin-bottom: 18px;
@@ -387,6 +394,70 @@ def build_html(payload: dict) -> str:
     </div>
     <button class="theme-btn" id="themeToggle">Switch to Light</button>
   </header>
+
+  <section class="panel">
+    <h2>Simulation Overview: Physics &amp; Signal-Flow Pipeline</h2>
+    <svg class="bd-svg" viewBox="0 0 1120 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-end physics to FPGA 2D spatial FFT signal flow">
+      <defs>
+        <marker id="flowArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#4DA3FF"/>
+        </marker>
+      </defs>
+      <!-- Stage 1 -->
+      <rect x="8" y="16" width="194" height="96" rx="10" fill="#1C1F24" stroke="#363C45" stroke-width="1.6"/>
+      <text x="105" y="40" text-anchor="middle" fill="#4DA3FF" font-size="12" font-weight="700">1. Far-Field Scene</text>
+      <text x="105" y="60" text-anchor="middle" fill="#ECEEF2" font-size="11">1–5 Emitters at (θ, φ)</text>
+      <text x="105" y="78" text-anchor="middle" fill="#8F97A3" font-size="10.5">+ Complex AWGN</text>
+      <text x="105" y="96" text-anchor="middle" fill="#2EC492" font-size="10">0 to −12 dB Dynamic Range</text>
+      <line x1="202" y1="64" x2="232" y2="64" stroke="#4DA3FF" stroke-width="2" marker-end="url(#flowArr)"/>
+
+      <!-- Stage 2 -->
+      <rect x="236" y="16" width="196" height="96" rx="10" fill="#1C1F24" stroke="#363C45" stroke-width="1.6"/>
+      <text x="334" y="40" text-anchor="middle" fill="#4DA3FF" font-size="12" font-weight="700">2. Planar Array Capture</text>
+      <text x="334" y="60" text-anchor="middle" fill="#ECEEF2" font-size="11">16×16 Grid (d = λ/4)</text>
+      <text x="334" y="78" text-anchor="middle" fill="#8F97A3" font-size="10.5">Linear 2D Phase Ramps</text>
+      <text x="334" y="96" text-anchor="middle" fill="#E8B339" font-size="10">Quantized Q1.15 IQ Stream</text>
+      <line x1="432" y1="64" x2="462" y2="64" stroke="#4DA3FF" stroke-width="2" marker-end="url(#flowArr)"/>
+
+      <!-- Stage 3 -->
+      <rect x="466" y="16" width="196" height="96" rx="10" fill="#15171A" stroke="#E8B339" stroke-width="1.8"/>
+      <text x="564" y="40" text-anchor="middle" fill="#E8B339" font-size="12" font-weight="700">3. On-FPGA Taper &amp; Pad</text>
+      <text x="564" y="60" text-anchor="middle" fill="#ECEEF2" font-size="11">Separable 2D Hann Window</text>
+      <text x="564" y="78" text-anchor="middle" fill="#8F97A3" font-size="10.5">Sidelobes: −13 → −31 dB</text>
+      <text x="564" y="96" text-anchor="middle" fill="#2EC492" font-size="10">Zero-Padded to 64×64</text>
+      <line x1="662" y1="64" x2="692" y2="64" stroke="#4DA3FF" stroke-width="2" marker-end="url(#flowArr)"/>
+
+      <!-- Stage 4 -->
+      <rect x="696" y="16" width="204" height="96" rx="10" fill="#15171A" stroke="#4DA3FF" stroke-width="1.8"/>
+      <text x="798" y="40" text-anchor="middle" fill="#4DA3FF" font-size="12" font-weight="700">4. Streaming 2D Spatial FFT</text>
+      <text x="798" y="60" text-anchor="middle" fill="#ECEEF2" font-size="11">Row xfft → BRAM Transpose</text>
+      <text x="798" y="78" text-anchor="middle" fill="#ECEEF2" font-size="11">→ Column xfft (/64 Scaled)</text>
+      <text x="798" y="96" text-anchor="middle" fill="#8F97A3" font-size="10.5">Space (x, y) → Angle (u, v)</text>
+      <line x1="900" y1="64" x2="930" y2="64" stroke="#4DA3FF" stroke-width="2" marker-end="url(#flowArr)"/>
+
+      <!-- Stage 5 -->
+      <rect x="934" y="16" width="178" height="96" rx="10" fill="#15171A" stroke="#2EC492" stroke-width="1.8"/>
+      <text x="1023" y="40" text-anchor="middle" fill="#2EC492" font-size="12" font-weight="700">5. Angular Heatmap</text>
+      <text x="1023" y="60" text-anchor="middle" fill="#ECEEF2" font-size="11">Power P = I² + Q²</text>
+      <text x="1023" y="78" text-anchor="middle" fill="#8F97A3" font-size="10.5">Visible Sky: u² + v² ≤ 1</text>
+      <text x="1023" y="96" text-anchor="middle" fill="#2EC492" font-size="10">61 kFPS @ 250 MHz</text>
+    </svg>
+
+    <div class="info-3col">
+      <div class="info-box">
+        <h3>What Situation We Simulate</h3>
+        <p>A planar phased array receives simultaneous far-field emitters in receiver noise. Scenarios span a single drone, unequal two-target pairs, a grazing near-horizon emitter, and a five-drone swarm across all four quadrants.</p>
+      </div>
+      <div class="info-box">
+        <h3>Physics &amp; Processing Steps</h3>
+        <p>Each incident plane wave creates a unique linear phase ramp across the array grid, so a spatial Fourier transform collapses tangled interference fringes into sharp angle peaks. On-FPGA Hann tapering suppresses sidelobe leakage while zero-padding interpolates a smooth direction-cosine map.</p>
+      </div>
+      <div class="info-box">
+        <h3>Why It Is Interesting</h3>
+        <p>Quarter-wavelength spacing oversamples space by two times per axis, placing all physical angles inside the unit circle while leaving the outer grid as an evanescent noise check. Streaming the full chain in fixed-point hardware verifies real-time, overflow-free multi-target imaging without a host processor.</p>
+      </div>
+    </div>
+  </section>
 
   <section class="panel">
     <h2>Vivado 2024.2 Block Design (spatial_2dfft_bd)</h2>
