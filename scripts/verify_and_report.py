@@ -337,6 +337,20 @@ def build_html(payload: dict) -> str:
   .kpi-grid {{
     display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px;
   }}
+  .metrics-split {{
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px;
+  }}
+  @media (max-width: 860px) {{ .metrics-split {{ grid-template-columns: 1fr; }} }}
+  .metric-list {{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+  }}
+  .metric-list h3 {{
+    margin: 0 0 8px; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted);
+  }}
+  .metric-list table {{ margin-top: 0; }}
+  .metric-list td {{ padding: 6px 4px; }}
+  .metric-list td.val {{ text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }}
+  .metric-list tr:last-child td {{ border-bottom: none; }}
   .kpi {{
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
   }}
@@ -379,13 +393,30 @@ def build_html(payload: dict) -> str:
     {bd_img_html}
   </section>
 
-  <section class="kpi-grid">
-    <div class="kpi"><div class="kpi-label">Target FPGA (Routed)</div><div class="kpi-val">{u["part"]}</div><div class="kpi-sub">{u.get("stage", "Vivado 2024.2")}</div></div>
-    <div class="kpi"><div class="kpi-label">LUTs / Registers</div><div class="kpi-val">{u["luts"]}</div><div class="kpi-sub">FFs: {u["ffs"]}</div></div>
-    <div class="kpi"><div class="kpi-label">BRAM / DSP48</div><div class="kpi-val">{u["bram"]} BRAM</div><div class="kpi-sub">DSPs: {u["dsp"]}</div></div>
-    <div class="kpi"><div class="kpi-label">Routed Timing (250 MHz)</div><div class="kpi-val ok">WNS {t["wns"]}</div><div class="kpi-sub">WHS {t["whs"]} · {t["fmax_note"]}</div></div>
-    <div class="kpi"><div class="kpi-label">Peak Bin Accuracy</div><div class="kpi-val ok" id="k_peak">—</div><div class="kpi-sub" id="k_peak_sub">HW vs. NumPy Golden</div></div>
-    <div class="kpi"><div class="kpi-label">Fixed-Point SQNR</div><div class="kpi-val ok" id="k_sqnr">—</div><div class="kpi-sub" id="k_nrmse">NRMSE across 4096 bins</div></div>
+  <section class="metrics-split">
+    <div class="metric-list">
+      <h3>FPGA &amp; Resource Usage</h3>
+      <table>
+        <tbody>
+          <tr><td>Target FPGA (Routed)</td><td class="val">{u["part"]}</td></tr>
+          <tr><td>CLB LUTs</td><td class="val">{u["luts"]}</td></tr>
+          <tr><td>Flip-Flops</td><td class="val">{u["ffs"]}</td></tr>
+          <tr><td>Block RAM</td><td class="val">{u["bram"]}</td></tr>
+          <tr><td>DSP48E2</td><td class="val">{u["dsp"]}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="metric-list">
+      <h3>Performance</h3>
+      <table>
+        <tbody>
+          <tr><td>Routed Setup Slack (250 MHz)</td><td class="val ok">WNS {t["wns"]}</td></tr>
+          <tr><td>Routed Hold Slack (250 MHz)</td><td class="val ok">WHS {t["whs"]}</td></tr>
+          <tr><td>Peak Bin Accuracy</td><td class="val ok" id="k_peak">—</td></tr>
+          <tr><td>Fixed-Point SQNR</td><td class="val ok" id="k_sqnr">—</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="panel">
@@ -542,9 +573,7 @@ function render() {{
   document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === activeIdx));
   document.getElementById("scDesc").textContent = sc.desc;
   document.getElementById("k_peak").textContent = sc.peak_match ? "EXACT (0 bin)" : "OFFSET";
-  document.getElementById("k_peak_sub").textContent = `Peak at u=${{sc.hw_peak_u.toFixed(3)}}, v=${{sc.hw_peak_v.toFixed(3)}}`;
   document.getElementById("k_sqnr").textContent = sc.sqnr_db.toFixed(1) + " dB";
-  document.getElementById("k_nrmse").textContent = `NRMSE ${{sc.nrmse_pct.toFixed(4)}}% · Floor ${{sc.noise_floor_db}} dB`;
 
   const preZ = preMode === "I" ? sc.pre_i : preMode === "Q" ? sc.pre_q : sc.pre_mag;
   const preZmin = preMode === "M" ? 0 : -sc.pre_abs_max;
