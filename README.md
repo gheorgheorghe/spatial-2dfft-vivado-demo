@@ -118,8 +118,11 @@ While `spatial_2dfft_bd` remains completely board-independent, we also wrapped t
 | **Hardware Overflow & Framing Checks** | `4/4` `TLAST` OK · `0` row overflows · `0` col overflows (under 1-in-17 backpressure) |
 | **Measured Single-Frame Latency** | `8,645` cycles (`34.58 µs`) unthrottled · `8,901` cycles (`35.60 µs`) with 1-in-17 backpressure |
 | **Sustained Ping-Pong Throughput** | **`61.0 kFPS`** (`1` $64\times64$ heatmap every `4,096` cycles = `16.38 µs` @ 250 MHz) |
+| **Live `win_en` Toggle (5-Drone Swarm)** | Hann cuts 95th-pct sidelobe leakage by **`12.1 dB`** (`-27.1 → -39.2 dB`); full-scale rect (`1.076×`) verifies live `col_ovflo = 1` assertion |
 
 ![Live ZUBoard 1CG 250 MHz Hardware ILA Capture](reports/zuboard_ila_capture.png)
+
+![Live ZUBoard 1CG Silicon Rectangular vs Hann Comparison](reports/silicon_rect_vs_hann.png)
 
 ---
 
@@ -137,6 +140,6 @@ While `spatial_2dfft_bd` remains completely board-independent, we also wrapped t
 - `scripts/verify_and_report.py` — Bit-accurate HW-vs-golden verifier & interactive HTML report generator
 - `reports/vivado_bd_screenshot.png` & `reports/spatial_2dfft_bd.pdf` — Native Vivado 2024.2 5-stage Block Design diagram
 - `reports/xsim_waveform_handshake.png` — Vivado `xsim` AXI4-Stream handshake, Hann taper & backpressure waveform capture
-- `reports/zuboard_ila_capture.png` & `reports/silicon_hil_summary.json` — Live ZUBoard 1CG 250 MHz hardware ILA capture & silicon parity receipt
+- `reports/zuboard_ila_capture.png`, `reports/silicon_rect_vs_hann.png` & `reports/silicon_hil_summary.json` — Live ZUBoard 1CG 250 MHz hardware ILA capture, live Rectangular vs. Hann comparison & silicon parity receipt
 - `reports/vivado_2dfft_verification.html` — Self-contained interactive Plotly verification report
 - `reports/utilization_impl.txt`, `reports/timing_impl.txt`, `reports/utilization_synth.txt`, `reports/timing_synth.txt`, `reports/metrics.json` — Raw Vivado synthesis, routed implementation & verification logs

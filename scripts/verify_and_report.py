@@ -252,8 +252,20 @@ def build_html(payload: dict) -> str:
     hil_html = ""
     sil = payload.get("silicon_hil")
     ila_png_path = REP_DIR / "zuboard_ila_capture.png"
+    rvh_png_path = REP_DIR / "silicon_rect_vs_hann.png"
     if sil and ila_png_path.exists():
         ib64 = base64.b64encode(ila_png_path.read_bytes()).decode("ascii")
+        rvh_html = ""
+        if rvh_png_path.exists():
+            rb64 = base64.b64encode(rvh_png_path.read_bytes()).decode("ascii")
+            rvh_html = (
+                f'<h3 style="margin:18px 0 8px;font-size:0.98rem;">Live Silicon Window Toggle: Rectangular (<code>win_en=0</code>) vs. On-FPGA 2D Hann (<code>win_en=1</code>)</h3>'
+                f'<div style="background:#0D0E10;border:1px solid var(--border);border-radius:10px;padding:8px;overflow:auto;">'
+                f'<img src="data:image/png;base64,{rb64}" alt="Live ZUBoard 1CG Silicon Rectangular vs Hann Window Comparison" '
+                f'style="width:100%;height:auto;display:block;border-radius:4px;"/>'
+                f'</div>'
+                f'<p class="plot-caption" style="margin-top:10px;">Live hardware comparison toggling the on-FPGA window bypass on the five-drone swarm at 250 MHz. Enabling the separable Hann taper suppresses outer sidelobe ridges cleanly below the noise floor and isolates the weakest scout target, while a full-scale rectangular sweep also confirmed live column overflow flag assertion.</p>'
+            )
         hil_html = (
             f'<section class="panel">'
             f'<h2>Real-Silicon Hardware-in-the-Loop Verification (Avnet ZUBoard 1CG)</h2>'
@@ -269,6 +281,7 @@ def build_html(payload: dict) -> str:
             f'style="width:100%;height:auto;display:block;border-radius:4px;"/>'
             f'</div>'
             f'<p class="plot-caption" style="margin-top:10px;">Live hardware logic-analyzer capture from Zynq UltraScale+ silicon at 250 MHz showing the streaming power comb, periodic downstream backpressure stalls, frame completion strobe, and zero overflow flags.</p>'
+            f'{rvh_html}'
             f'</section>'
         )
     header_badge = "ROUTED + SILICON VERIFIED · 0 OVERFLOW" if sil else "ROUTED + xsim VERIFIED · 0 OVERFLOW"

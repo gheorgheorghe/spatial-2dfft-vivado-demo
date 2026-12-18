@@ -16,5 +16,15 @@
   "latency_us_with_backpressure": 35.6,
   "cycles_unthrottled": 8645,
   "latency_us_unthrottled": 34.58,
-  "sustained_pingpong_kfps_250mhz": 61.04
+  "sustained_pingpong_kfps_250mhz": 61.04,
+  "rect_vs_hann_silicon_test": {
+    "scenario": "s3 (5-Drone Swarm)",
+    "fullscale_rect_col_ovflo_asserted": true,
+    "fullscale_rect_row_ovflo_asserted": false,
+    "halfscale_rect_overflows": 0,
+    "halfscale_rect_sqnr_db": 68.59,
+    "rect_evanescent_p95_db": -27.1,
+    "hann_evanescent_p95_db": -39.2,
+    "sidelobe_suppression_p95_db": 12.1
+  }
 }
