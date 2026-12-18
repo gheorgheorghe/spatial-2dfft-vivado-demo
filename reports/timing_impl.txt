@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version      : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
-| Date              : Thu Dec 17 22:54:18 2026
+| Date              : Fri Dec 18 00:46:16 2026
 | Host              : gheorghe-Alienware-16X-Aurora-AC16251 running 64-bit Ubuntu 24.04.3 LTS
 | Command           : report_timing_summary -file /home/gheorghe/.gemini/antigravity/scratch/blitz-2dfft-demo/reports/timing_impl.txt
 | Design            : spatial_2dfft_bd_wrapper
@@ -44,7 +44,7 @@ Timing Summary Report
 
 Rule       Severity  Description                    Violations  
 ---------  --------  -----------------------------  ----------  
-TIMING-18  Warning   Missing input or output delay  72          
+TIMING-18  Warning   Missing input or output delay  73          
 
 Note: This report is based on the most recent report_methodology run and may not be up-to-date. Run report_methodology on the current design for the latest report.
 
@@ -58,7 +58,7 @@ Table of Contents
 2. checking constant_clock (0)
 3. checking pulse_width_clock (0)
 4. checking unconstrained_internal_endpoints (0)
-5. checking no_input_delay (35)
+5. checking no_input_delay (36)
 6. checking no_output_delay (37)
 7. checking multiple_clock (0)
 8. checking generated_clocks (0)
@@ -89,9 +89,9 @@ Table of Contents
  There are 0 pins that are not constrained for maximum delay due to constant clock.
 
 
-5. checking no_input_delay (35)
+5. checking no_input_delay (36)
 -------------------------------
- There are 35 input ports with no input delay specified. (HIGH)
+ There are 36 input ports with no input delay specified. (HIGH)
 
  There are 0 input ports with no input delay but user has a false path constraint.
 
@@ -143,7 +143,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      0.959        0.000                      0                18534        0.019        0.000                      0                18534        1.427        0.000                       0                  7227  
+      0.595        0.000                      0                18783        0.019        0.000                      0                18783        1.427        0.000                       0                  7273  
 
 
 All user specified timing constraints are met.
@@ -166,7 +166,7 @@ aclk   {0.000 2.000}        4.000           250.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-aclk                0.959        0.000                      0                18534        0.019        0.000                      0                18534        1.427        0.000                       0                  7227  
+aclk                0.595        0.000                      0                18783        0.019        0.000                      0                18783        1.427        0.000                       0                  7273  
 
 
 ------------------------------------------------------------------------------------------------
@@ -197,7 +197,7 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  aclk
   To Clock:  aclk
 
-Setup :            0  Failing Endpoints,  Worst Slack        0.959ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.595ns,  Total Violation        0.000ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.019ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        1.427ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
@@ -205,19 +205,19 @@ PW    :            0  Failing Endpoints,  Worst Slack        1.427ns,  Total Vio
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.959ns  (required time - arrival time)
-  Source:                 <hidden>
+Slack (MET) :             0.595ns  (required time - arrival time)
+  Source:                 spatial_2dfft_bd_i/hann_win_0/inst/col_cnt_reg[0]/C
                             (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
-  Destination:            <hidden>
-                            (rising edge-triggered cell DSP_OUTPUT clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            spatial_2dfft_bd_i/hann_win_0/inst/q_rnd_i_10_psdsp/D
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
   Path Group:             aclk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            4.000ns  (aclk rise@4.000ns - aclk rise@0.000ns)
-  Data Path Delay:        2.776ns  (logic 0.124ns (4.467%)  route 2.652ns (95.533%))
-  Logic Levels:           1  (BUFGCE=1)
-  Clock Path Skew:        0.008ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    0.044ns = ( 4.044 - 4.000 ) 
-    Source Clock Delay      (SCD):    0.036ns
+  Data Path Delay:        3.385ns  (logic 2.294ns (67.762%)  route 1.091ns (32.238%))
+  Logic Levels:           8  (DSP_A_B_DATA=1 DSP_ALU=1 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=1 DSP_PREADD_DATA=1 LUT2=1 LUT5=1)
+  Clock Path Skew:        -0.011ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.026ns = ( 4.026 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.037ns
     Clock Pessimism Removal (CPR):    0.000ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
@@ -229,31 +229,52 @@ Slack (MET) :             0.959ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock aclk rise edge)       0.000     0.000 r  
                                                       0.000     0.000 r  aclk (IN)
-                         net (fo=7284, unset)         0.036     0.036    <hidden>
-    SLICE_X2Y59          FDRE                                         r  <hidden>
+                         net (fo=7340, unset)         0.037     0.037    spatial_2dfft_bd_i/hann_win_0/inst/aclk
+    SLICE_X4Y41          FDRE                                         r  spatial_2dfft_bd_i/hann_win_0/inst/col_cnt_reg[0]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X2Y59          FDRE (Prop_HFF_SLICEL_C_Q)
-                                                      0.096     0.132 r  <hidden>
-                         net (fo=1, routed)           1.252     1.384    <hidden>
-    BUFGCE_X0Y32         BUFGCE (Prop_BUFCE_BUFGCE_I_O)
-                                                      0.028     1.412 r  <hidden>
-                         net (fo=3116, routed)        1.400     2.812    <hidden>
-    DSP48E2_X0Y22        DSP_OUTPUT                                   r  <hidden>
+    SLICE_X4Y41          FDRE (Prop_CFF2_SLICEM_C_Q)
+                                                      0.094     0.131 r  spatial_2dfft_bd_i/hann_win_0/inst/col_cnt_reg[0]/Q
+                         net (fo=17, routed)          0.164     0.295    spatial_2dfft_bd_i/hann_win_0/inst/col_cnt_reg_n_0_[0]
+    SLICE_X4Y41          LUT2 (Prop_E6LUT_SLICEM_I0_O)
+                                                      0.177     0.472 f  spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0_i_6/O
+                         net (fo=1, routed)           0.320     0.792    spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/B[8]
+    DSP48E2_X0Y17        DSP_A_B_DATA (Prop_DSP_A_B_DATA_DSP48E2_B[8]_B2_DATA[8])
+                                                      0.195     0.987 r  spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_A_B_DATA_INST/B2_DATA[8]
+                         net (fo=1, routed)           0.000     0.987    spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_A_B_DATA.B2_DATA<8>
+    DSP48E2_X0Y17        DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_DSP48E2_B2_DATA[8]_B2B1[8])
+                                                      0.092     1.079 r  spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_PREADD_DATA_INST/B2B1[8]
+                         net (fo=1, routed)           0.000     1.079    spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_PREADD_DATA.B2B1<8>
+    DSP48E2_X0Y17        DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_DSP48E2_B2B1[8]_U[25])
+                                                      0.737     1.816 f  spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_MULTIPLIER_INST/U[25]
+                         net (fo=1, routed)           0.000     1.816    spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_MULTIPLIER.U<25>
+    DSP48E2_X0Y17        DSP_M_DATA (Prop_DSP_M_DATA_DSP48E2_U[25]_U_DATA[25])
+                                                      0.059     1.875 r  spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_M_DATA_INST/U_DATA[25]
+                         net (fo=1, routed)           0.000     1.875    spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_M_DATA.U_DATA<25>
+    DSP48E2_X0Y17        DSP_ALU (Prop_DSP_ALU_DSP48E2_U_DATA[25]_ALU_OUT[25])
+                                                      0.699     2.574 f  spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_ALU_INST/ALU_OUT[25]
+                         net (fo=1, routed)           0.000     2.574    spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_ALU.ALU_OUT<25>
+    DSP48E2_X0Y17        DSP_OUTPUT (Prop_DSP_OUTPUT_DSP48E2_ALU_OUT[25]_P[25])
+                                                      0.141     2.715 r  spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0/DSP_OUTPUT_INST/P[25]
+                         net (fo=1, routed)           0.331     3.046    spatial_2dfft_bd_i/hann_win_0/inst/w_rnd0_n_80
+    SLICE_X4Y46          LUT5 (Prop_H6LUT_SLICEM_I0_O)
+                                                      0.100     3.146 r  spatial_2dfft_bd_i/hann_win_0/inst/q_rnd_i_10/O
+                         net (fo=2, routed)           0.276     3.422    spatial_2dfft_bd_i/hann_win_0/inst/q_rnd_i_10_n_0
+    SLICE_X4Y46          FDRE                                         r  spatial_2dfft_bd_i/hann_win_0/inst/q_rnd_i_10_psdsp/D
   -------------------------------------------------------------------    -------------------
 
                          (clock aclk rise edge)       4.000     4.000 r  
                                                       0.000     4.000 r  aclk (IN)
-                         net (fo=7284, unset)         0.044     4.044    <hidden>
-    DSP48E2_X0Y22        DSP_OUTPUT                                   r  <hidden>
-                         clock pessimism              0.000     4.044    
-                         clock uncertainty           -0.035     4.009    
-    DSP48E2_X0Y22        DSP_OUTPUT (Setup_DSP_OUTPUT_DSP48E2_CLK_CEP)
-                                                     -0.238     3.771    <hidden>
+                         net (fo=7340, unset)         0.026     4.026    spatial_2dfft_bd_i/hann_win_0/inst/aclk
+    SLICE_X4Y46          FDRE                                         r  spatial_2dfft_bd_i/hann_win_0/inst/q_rnd_i_10_psdsp/C
+                         clock pessimism              0.000     4.026    
+                         clock uncertainty           -0.035     3.991    
+    SLICE_X4Y46          FDRE (Setup_FFF_SLICEM_C_D)
+                                                      0.027     4.018    spatial_2dfft_bd_i/hann_win_0/inst/q_rnd_i_10_psdsp
   -------------------------------------------------------------------
-                         required time                          3.771    
-                         arrival time                          -2.812    
+                         required time                          4.018    
+                         arrival time                          -3.422    
   -------------------------------------------------------------------
-                         slack                                  0.959    
+                         slack                                  0.595    
 
 
 
@@ -280,21 +301,21 @@ Slack (MET) :             0.019ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock aclk rise edge)       0.000     0.000 r  
                                                       0.000     0.000 r  aclk (IN)
-                         net (fo=7284, unset)         0.012     0.012    <hidden>
-    SLICE_X8Y95          FDRE                                         r  <hidden>
+                         net (fo=7340, unset)         0.012     0.012    <hidden>
+    SLICE_X12Y63         FDRE                                         r  <hidden>
   -------------------------------------------------------------------    -------------------
-    SLICE_X8Y95          FDRE (Prop_BFF_SLICEL_C_Q)
+    SLICE_X12Y63         FDRE (Prop_DFF_SLICEL_C_Q)
                                                       0.039     0.051 r  <hidden>
                          net (fo=1, routed)           0.033     0.084    <hidden>
-    SLICE_X8Y95          FDRE                                         r  <hidden>
+    SLICE_X12Y63         FDRE                                         r  <hidden>
   -------------------------------------------------------------------    -------------------
 
                          (clock aclk rise edge)       0.000     0.000 r  
                                                       0.000     0.000 r  aclk (IN)
-                         net (fo=7284, unset)         0.018     0.018    <hidden>
-    SLICE_X8Y95          FDRE                                         r  <hidden>
+                         net (fo=7340, unset)         0.018     0.018    <hidden>
+    SLICE_X12Y63         FDRE                                         r  <hidden>
                          clock pessimism              0.000     0.018    
-    SLICE_X8Y95          FDRE (Hold_CFF2_SLICEL_C_D)
+    SLICE_X12Y63         FDRE (Hold_CFF2_SLICEL_C_D)
                                                       0.047     0.065    <hidden>
   -------------------------------------------------------------------
                          required time                         -0.065    
@@ -314,9 +335,9 @@ Period(ns):         4.000
 Sources:            { aclk }
 
 Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
-Min Period        n/a     RAMB36E2/CLKARDCLK  n/a            1.739         4.000       2.261      RAMB36_X1Y12  spatial_2dfft_bd_i/transpose_0/inst/mem_reg_bram_0/CLKARDCLK
-Low Pulse Width   Slow    SRL16E/CLK          n/a            0.573         2.000       1.427      SLICE_X1Y86   <hidden>
-High Pulse Width  Slow    SRL16E/CLK          n/a            0.573         2.000       1.427      SLICE_X1Y86   <hidden>
+Min Period        n/a     RAMB36E2/CLKARDCLK  n/a            1.739         4.000       2.261      RAMB36_X1Y13  spatial_2dfft_bd_i/transpose_0/inst/mem_reg_bram_0/CLKARDCLK
+Low Pulse Width   Slow    SRL16E/CLK          n/a            0.573         2.000       1.427      SLICE_X1Y82   <hidden>
+High Pulse Width  Slow    SRL16E/CLK          n/a            0.573         2.000       1.427      SLICE_X1Y82   <hidden>
 
 
 

@@ -2,23 +2,24 @@
   "all_pass": true,
   "vivado_utilization": {
     "part": "xczu1cg-sbva484-1-e",
-    "luts": "3203 (8.56%)",
-    "ffs": "5837 (7.80%)",
+    "luts": "3254 (8.69%)",
+    "ffs": "5881 (7.85%)",
     "bram": "8.5 (7.87%)",
-    "dsp": "14 (6.48%)",
+    "dsp": "17 (7.87%)",
     "stage": "Vivado 2024.2 routed impl_1"
   },
   "vivado_timing": {
     "stage": "Post-Route",
-    "wns": "+0.959 ns",
+    "wns": "+0.595 ns",
     "whs": "+0.019 ns",
-    "fmax_note": "~329 MHz Post-Route Fmax (250 MHz target)"
+    "fmax_note": "~294 MHz Post-Route Fmax (250 MHz target)"
   },
   "silicon_hil": {
     "board": "Avnet ZUBoard 1CG",
     "part": "xczu1cg-sbva484-1-e",
     "clock_mhz": 250.0,
-    "bitstream_wns_ns": 0.735,
+    "pipeline_stages": "axis_hann_window_64x64 -> xfft_row -> axis_transpose_64x64 -> xfft_col -> axis_mag2_power",
+    "bitstream_wns_ns": 0.249,
     "bitstream_whs_ns": 0.01,
     "magic_reg": "0x32444646",
     "total_bins_checked": 12288,
@@ -27,10 +28,10 @@
     "tlast_ok_frames": 3,
     "row_overflows": 0,
     "col_overflows": 0,
-    "cycles_with_1_in_17_backpressure": 8899,
+    "cycles_with_1_in_17_backpressure": 8901,
     "latency_us_with_backpressure": 35.6,
-    "cycles_unthrottled": 8643,
-    "latency_us_unthrottled": 34.57,
+    "cycles_unthrottled": 8645,
+    "latency_us_unthrottled": 34.58,
     "sustained_pingpong_kfps_250mhz": 61.04
   },
   "scenarios": [
@@ -54,8 +55,8 @@
       "hw_peak_v": 0.25,
       "ref_peak_u": 0.3125,
       "ref_peak_v": 0.25,
-      "sqnr_db": 66.78,
-      "nrmse_pct": 0.0046,
+      "sqnr_db": 66.47,
+      "nrmse_pct": 0.0048,
       "noise_floor_db": -50.2,
       "zmin_db": -54.2,
       "slice_v": 0.25
@@ -89,8 +90,8 @@
       "hw_peak_v": 0.3125,
       "ref_peak_u": 0.4375,
       "ref_peak_v": 0.3125,
-      "sqnr_db": 66.49,
-      "nrmse_pct": 0.005,
+      "sqnr_db": 66.21,
+      "nrmse_pct": 0.0052,
       "noise_floor_db": -48.4,
       "zmin_db": -52.4,
       "slice_v": 0.3125
@@ -124,8 +125,8 @@
       "hw_peak_v": 0.3125,
       "ref_peak_u": -0.875,
       "ref_peak_v": 0.3125,
-      "sqnr_db": 66.78,
-      "nrmse_pct": 0.0047,
+      "sqnr_db": 66.69,
+      "nrmse_pct": 0.0048,
       "noise_floor_db": -49.5,
       "zmin_db": -53.5,
       "slice_v": 0.3125

@@ -32,10 +32,11 @@ module tb_spatial_2dfft;
     // 100 MHz clock (10 ns period)
     always #5 aclk = ~aclk;
 
-    // DUT: Vivado IP Integrator Block Design Wrapper
+    // DUT: Vivado IP Integrator Block Design Wrapper (with on-FPGA 2D Hann window enabled)
     spatial_2dfft_bd_wrapper dut (
         .aclk              (aclk),
         .aresetn           (aresetn),
+        .win_en            (1'b1),
         .s_axis_iq_tdata   (s_axis_iq_tdata),
         .s_axis_iq_tvalid  (s_axis_iq_tvalid),
         .s_axis_iq_tready  (s_axis_iq_tready),

@@ -95,15 +95,15 @@ for sc in SCENARIOS:
     sigma = sc["noise_sigma"] / math.sqrt(2.0)
     iq_elem += RNG.normal(0.0, sigma, iq_elem.shape) + 1j * RNG.normal(0.0, sigma, iq_elem.shape)
 
-    # Apply 2D Hann taper and zero-pad to 64x64
+    # Zero-pad RAW unwindowed 16x16 array to 64x64 (2D Hann taper is applied on-FPGA in rtl/axis_hann_window_64x64.v!)
     iq_pad = np.zeros((N_FFT, N_FFT), dtype=np.complex128)
-    iq_pad[:N_ELEM, :N_ELEM] = iq_elem * w2d
+    iq_pad[:N_ELEM, :N_ELEM] = iq_elem
 
-    # Quantize to signed 16-bit Q1.15
+    # Quantize raw unwindowed IQ to signed 16-bit Q1.15
     i_q15 = np.clip(np.round(iq_pad.real * SCALE_Q15), -32768, 32767).astype(np.int16)
     q_q15 = np.clip(np.round(iq_pad.imag * SCALE_Q15), -32768, 32767).astype(np.int16)
 
-    # Write row-major 32-bit hex stimulus: [31:16]=Q, [15:0]=I
+    # Write row-major 32-bit hex stimulus: [31:16]=Q, [15:0]=I (raw unwindowed)
     hex_path = OUT_DIR / f"stim_{sc['id']}.hex"
     with open(hex_path, "w") as f:
         for r in range(N_FFT):
@@ -111,9 +111,11 @@ for sc in SCENARIOS:
                 word = ((int(q_q15[r, c]) & 0xFFFF) << 16) | (int(i_q15[r, c]) & 0xFFFF)
                 f.write(f"{word:08x}\n")
 
-    # Compute floating-point golden 2D FFT from the exact quantized Q1.15 inputs,
-    # scaled by 1/64 (matching /8 row + /8 col in Xilinx xfft)
-    iq_q_float = i_q15.astype(np.float64) + 1j * q_q15.astype(np.float64)
+    # Compute floating-point golden 2D FFT: apply ideal float64 2D Hann window to the
+    # quantized Q1.15 array input, then fft2 / 64 (matching on-FPGA Hann + /8 row + /8 col)
+    w2d_pad = np.zeros((N_FFT, N_FFT), dtype=np.float64)
+    w2d_pad[:N_ELEM, :N_ELEM] = w2d
+    iq_q_float = (i_q15.astype(np.float64) + 1j * q_q15.astype(np.float64)) * w2d_pad
     # Note: Hardware pipeline does:
     #   Row FFT along axis=1 (x -> kx) -> Transpose -> Col FFT along axis=0 (y -> ky)
     #   Output stream order is column-major of F[ky, kx], i.e., outer loop kx=0..63, inner loop ky=0..63!

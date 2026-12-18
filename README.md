@@ -1,9 +1,12 @@
 # Vivado Streaming 2D Spatial FFT Demo (Quarter-Wavelength Phased Array)
 
-A self-contained, **board-independent** Vivado 2024.2 IP Integrator design and verification suite that transforms 2D complex IQ snapshots from a quarter-wavelength ($d = \lambda/4$) planar phased array into a real-time angular power heatmap in direction-cosine $(u, v)$ space.
+A self-contained, **board-independent** Vivado 2024.2 IP Integrator design and verification suite that transforms raw 2D complex IQ snapshots from a quarter-wavelength ($d = \lambda/4$) planar phased array into a real-time angular power heatmap in direction-cosine $(u, v)$ space.
+
+**Live Interactive Verification Report (GitHub Pages):**  
+https://gheorgheorghe.github.io/spatial-2dfft-vivado-demo/reports/vivado_2dfft_verification.html
 
 > **No specific FPGA board or physical hardware is required.**  
-> The entire pipeline is pure programmable logic (two Xilinx `xfft:9.1` IP cores + two synthesizable Verilog-2001 AXI4-Stream RTL modules) with zero board-preset or Processing System dependencies. The build script automatically selects any installed Xilinx part on your machine—or lets you target your own FPGA part directly—and closes out-of-context routed timing at **250 MHz** (`0` Critical Warnings).
+> The entire 5-stage pipeline is pure programmable logic (two Xilinx `xfft:9.1` IP cores + three synthesizable Verilog-2001 AXI4-Stream RTL modules) with zero board-preset or Processing System dependencies. The build script automatically selects any installed Xilinx part on your machine—or lets you target your own FPGA part directly—and closes out-of-context routed timing at **250 MHz** (`0` Critical Warnings).
 
 ---
 
@@ -13,12 +16,13 @@ A self-contained, **board-independent** Vivado 2024.2 IP Integrator design and v
 
 *(Vector PDF version also included at [`reports/spatial_2dfft_bd.pdf`](reports/spatial_2dfft_bd.pdf).)*
 
-### Pipeline Stages
-1. **`s_axis_iq`** — 32-bit AXI4-Stream complex baseband input (`[31:16]` = signed Q1.15 Q, `[15:0]` = signed Q1.15 I), streamed row-major across a $64 \times 64$ zero-padded frame (Hann-windowed $16 \times 16$ active array).
-2. **`xfft_row` (`xilinx.com:ip:xfft:9.1`)** — 64-point Pipelined Streaming forward FFT, 16-bit fixed-point with convergent rounding, scaled `/8` (`SCALE_SCH = 01_01_01`, `FWD_INV = 1`, config word `0x2B`).
-3. **`transpose_0` (`rtl/axis_transpose_64x64.v`)** — Double-buffered (ping-pong) $8192 \times 32$ simple dual-port BRAM matrix transpose converting row-major output to column-major vectors with full AXI4-Stream backpressure support.
-4. **`xfft_col` (`xilinx.com:ip:xfft:9.1`)** — Second 64-point Pipelined Streaming forward FFT (`/8` scaled, `/64` total).
-5. **`mag2_pwr_0` (`rtl/axis_mag2_power.v`)** — 2-stage DSP48-friendly pipelined power detector computing unsigned 32-bit $P = I^2 + Q^2$, asserting `TLAST` on bin 4095 of each $64 \times 64$ heatmap frame.
+### 5-Stage Streaming Pipeline
+1. **`s_axis_iq` + `win_en`** — Raw unwindowed 32-bit AXI4-Stream complex baseband input (`[31:16]` = signed Q1.15 Q, `[15:0]` = signed Q1.15 I), streamed row-major across a $64 \times 64$ frame ($16 \times 16$ active array).
+2. **`hann_win_0` (`rtl/axis_hann_window_64x64.v`)** — 2-stage pipelined separable 2D Hann window (`16`-entry Q0.15 LUT + DSP48 scaling) with hardware zero-padding outside the $16 \times 16$ active aperture and a live `win_en` bypass control (`+2` cycles latency, `0` extra BRAMs).
+3. **`xfft_row` (`xilinx.com:ip:xfft:9.1`)** — 64-point Pipelined Streaming forward FFT, 16-bit fixed-point with convergent rounding, scaled `/8` (`SCALE_SCH = 01_01_01`, `FWD_INV = 1`, config word `0x2B`).
+4. **`transpose_0` (`rtl/axis_transpose_64x64.v`)** — Double-buffered (ping-pong) $8192 \times 32$ simple dual-port BRAM matrix transpose converting row-major output to column-major vectors with full AXI4-Stream backpressure support.
+5. **`xfft_col` (`xilinx.com:ip:xfft:9.1`)** — Second 64-point Pipelined Streaming forward FFT (`/8` scaled, `/64` total).
+6. **`mag2_pwr_0` (`rtl/axis_mag2_power.v`)** — 2-stage DSP48-friendly pipelined power detector computing unsigned 32-bit $P = I^2 + Q^2$, asserting `TLAST` on bin 4095 of each $64 \times 64$ heatmap frame.
 
 ### Note on Quarter-Wavelength ($\lambda/4$) Spacing
 With $d = \lambda/4$, the 2D spatial FFT spans $u, v \in [-2, +2]$, whereas real propagating plane waves occupy only the **visible-sky unit circle** $u^2 + v^2 \le 1$ (about 20% of the FFT grid area). The interactive verification report overlays this unit circle onto the $(u, v)$ heatmap to separate real incident angles from the outer evanescent region.
@@ -29,13 +33,13 @@ With $d = \lambda/4$, the 2D spatial FFT spans $u, v \in [-2, +2]$, whereas real
 
 ![Vivado xsim Waveform](reports/xsim_waveform_handshake.png)
 
-A curated Vivado waveform configuration ([`sim/tb_spatial_2dfft.wcfg`](sim/tb_spatial_2dfft.wcfg)) is bundled and automatically added to `sim_1`. The capture above is zoomed to the Frame 0 completion boundary (`89,285 ns`), demonstrating concurrent ping-pong read/write banks in `transpose_0`, lossless holding under periodic 1-in-17 `m_axis_pwr_tready` backpressure stalls, exact beat-4095 `m_axis_pwr_tlast`, and zero overflows (`row_ovflo = col_ovflo = 0`).
+A curated Vivado waveform configuration ([`sim/tb_spatial_2dfft.wcfg`](sim/tb_spatial_2dfft.wcfg)) is bundled and automatically added to `sim_1`. The capture above is zoomed to the Frame 0 completion boundary (`89,305 ns`), showing `hann_win_0`'s 2-cycle pipeline tapering raw IQ, concurrent ping-pong read/write banks in `transpose_0`, lossless holding under periodic 1-in-17 `m_axis_pwr_tready` backpressure stalls, exact beat-4095 `m_axis_pwr_tlast`, and zero overflows (`row_ovflo = col_ovflo = 0`).
 
 ---
 
 ## How to Run & Simulate on Your Machine (No Board Required)
 
-Pre-generated IQ stimulus vectors (`sim/stim_s0.hex`, `sim/stim_s1.hex`, `sim/stim_s2.hex`) and golden references (`sim/golden_reference.json`) are already bundled, so **you only need Vivado to build, simulate, and route** (Python + NumPy is only needed if you want to edit target angles or regenerate the HTML comparison report).
+Pre-generated raw IQ stimulus vectors (`sim/stim_s0.hex`, `sim/stim_s1.hex`, `sim/stim_s2.hex`) and golden references (`sim/golden_reference.json`) are already bundled, so **you only need Vivado to build, simulate, and route** (Python + NumPy is only needed if you want to edit target angles or regenerate the HTML comparison report).
 
 ### Step 1 — Source Vivado (Linux)
 ```bash
@@ -62,7 +66,7 @@ vivado -mode batch -source scripts/build_vivado_bd.tcl
 vivado -mode batch -source scripts/build_vivado_bd.tcl -tclargs xczu28dr-ffvg1517-2-e
 ```
 
-During `xsim`, the testbench (`sim/tb_spatial_2dfft.sv`) streams all 3 scenarios back-to-back under periodic downstream `m_axis_pwr_tready` backpressure, checks both `row_ovflo` and `col_ovflo`, and prints:
+During `xsim`, the testbench (`sim/tb_spatial_2dfft.sv`) streams all 3 raw IQ scenarios back-to-back with `win_en = 1` under periodic downstream `m_axis_pwr_tready` backpressure, checks both `row_ovflo` and `col_ovflo`, and prints:
 ```text
 SIMULATION SUMMARY:
   Frames captured : 3 / 3
@@ -78,7 +82,7 @@ After Step 2 creates the project, open it in Vivado GUI:
 vivado vivado/spatial_2dfft_demo/spatial_2dfft_demo.xpr &
 ```
 - **View Block Design:** Flow Navigator → *IP Integrator → Open Block Design* (`spatial_2dfft_bd.bd`).
-- **Interactive Waveforms:** Flow Navigator → *Simulation → Run Simulation → Run Behavioral Simulation* (`sim/tb_spatial_2dfft.wcfg` is pre-registered in `sim_1` with grouped AXI4-Stream & transpose signals).
+- **Interactive Waveforms:** Flow Navigator → *Simulation → Run Simulation → Run Behavioral Simulation* (`sim/tb_spatial_2dfft.wcfg` is pre-registered in `sim_1` with grouped AXI4-Stream, Hann window & transpose signals).
 
 ### Step 4 — Compare Vivado `xsim` Output vs. Python Golden Model (Optional)
 If Python 3 + NumPy is installed, cross-check the fresh `sim/sim_out_s*.hex` outputs against floating-point `numpy.fft.fft2` and rebuild the interactive report:
@@ -87,7 +91,7 @@ python3 scripts/verify_and_report.py
 ```
 To modify target angles, SNR, or add emitters, edit `SCENARIOS` in `scripts/generate_vectors.py`, run `python3 scripts/generate_vectors.py`, and re-run Step 2.
 
-*(You can also open [`reports/vivado_2dfft_verification.html`](reports/vivado_2dfft_verification.html) directly in any browser right now to inspect all pre-verified results and interactive Parula heatmaps.)*
+*(You can also open the [live hosted HTML report](https://gheorgheorghe.github.io/spatial-2dfft-vivado-demo/reports/vivado_2dfft_verification.html) or local [`reports/vivado_2dfft_verification.html`](reports/vivado_2dfft_verification.html) directly in any browser right now.)*
 
 ---
 
@@ -99,20 +103,20 @@ To modify target angles, SNR, or add emitters, edit `SCENARIOS` in `scripts/gene
 |---|---|
 | **`xsim` Frames / `TLAST` / Overflows** | `3/3` captured · `3/3` `TLAST` OK · `0` overflows · `0` Critical Warnings |
 | **Peak Bin Accuracy (All 3 Scenarios)** | **Exact 0-bin match** vs. floating-point NumPy `fft2` |
-| **Fixed-Point Magnitude SQNR / NRMSE** | `66.5 – 66.8 dB` SQNR (`0.0046 – 0.0050%` NRMSE) |
-| **Routed CLB LUTs / Flip-Flops (`impl_1`)** | `3,203` (`8.56%`) / `5,837` (`7.80%`) |
-| **Routed Block RAM / DSP48E2 (`impl_1`)** | `8.5` BRAM Tiles (`7.87%`) / `14` DSP48E2 (`6.48%`) |
-| **Routed Timing @ 250 MHz (`impl_1`)** | Setup `WNS = +0.959 ns` · Hold `WHS = +0.019 ns` (`0 / 18,534` failing endpoints, `~329 MHz` routed $F_{\max}$) |
+| **Fixed-Point Magnitude SQNR / NRMSE** | `66.2 – 66.7 dB` SQNR (`0.0048 – 0.0052%` NRMSE) with on-FPGA 2D Hann window |
+| **Routed CLB LUTs / Flip-Flops (`impl_1`)** | `3,254` (`8.69%`) / `5,881` (`7.85%`) |
+| **Routed Block RAM / DSP48E2 (`impl_1`)** | `8.5` BRAM Tiles (`7.87%`) / `17` DSP48E2 (`7.87%`) |
+| **Routed Timing @ 250 MHz (`impl_1`)** | Setup `WNS = +0.595 ns` · Hold `WHS = +0.019 ns` (`0` failing endpoints, `~294 MHz` routed $F_{\max}$) |
 
 ### Optional Real-Silicon Hardware-in-the-Loop Verification (Avnet ZUBoard 1CG)
 
-While `spatial_2dfft_bd` remains completely board-independent, we also wrapped the **exact untouched RTL + `xfft:9.1` pipeline** in a separate JTAG-to-AXI + BRAM hardware-in-the-loop bitstream on an **Avnet ZUBoard 1CG (`xczu1cg-sbva484-1-e`)** running live at **250 MHz** (`WNS = +0.735 ns`, `WHS = +0.010 ns`):
+While `spatial_2dfft_bd` remains completely board-independent, we also wrapped the **exact untouched 5-stage RTL + `xfft:9.1` pipeline** in a separate JTAG-to-AXI + BRAM hardware-in-the-loop bitstream on an **Avnet ZUBoard 1CG (`xczu1cg-sbva484-1-e`)** running live at **250 MHz** (`WNS = +0.249 ns`, `WHS = +0.010 ns`):
 
 | Live Silicon Metric (250 MHz) | Measured on `xczu1cg-sbva484-1-e` |
 |---|---|
-| **Real Silicon vs. Vivado `xsim` Parity** | **`12,288 / 12,288` bins exact bit-for-bit match** (`0` mismatches across all 3 scenarios) |
+| **Real Silicon vs. Vivado `xsim` Parity** | **`12,288 / 12,288` bins exact bit-for-bit match** (`0` mismatches across all 3 raw-IQ scenarios) |
 | **Hardware Overflow & Framing Checks** | `3/3` `TLAST` OK · `0` row overflows · `0` col overflows (under 1-in-17 backpressure) |
-| **Measured Single-Frame Latency** | `8,643` cycles (`34.57 µs`) unthrottled · `8,899` cycles (`35.60 µs`) with 1-in-17 backpressure |
+| **Measured Single-Frame Latency** | `8,645` cycles (`34.58 µs`) unthrottled · `8,901` cycles (`35.60 µs`) with 1-in-17 backpressure |
 | **Sustained Ping-Pong Throughput** | **`61.0 kFPS`** (`1` $64\times64$ heatmap every `4,096` cycles = `16.38 µs` @ 250 MHz) |
 
 ![Live ZUBoard 1CG 250 MHz Hardware ILA Capture](reports/zuboard_ila_capture.png)
@@ -122,16 +126,17 @@ While `spatial_2dfft_bd` remains completely board-independent, we also wrapped t
 ## Package Contents
 
 - `README.md` — This guide
+- `rtl/axis_hann_window_64x64.v` — Synthesizable 2-stage separable 2D Hann window & aperture padder (Verilog-2001)
 - `rtl/axis_transpose_64x64.v` — Synthesizable ping-pong BRAM 64×64 transpose (Verilog-2001)
 - `rtl/axis_mag2_power.v` — Synthesizable 2-stage pipelined $I^2 + Q^2$ power detector (Verilog-2001)
 - `sim/tb_spatial_2dfft.sv` — SystemVerilog AXI4-Stream testbench with overflow & backpressure checks
-- `sim/tb_spatial_2dfft.wcfg` — Pre-configured Vivado waveform view (AXI4-Stream + transpose banks + status)
-- `sim/stim_s{0,1,2}.hex` & `sim/golden_reference.json` — Pre-generated $\lambda/4$ IQ test vectors & golden reference
+- `sim/tb_spatial_2dfft.wcfg` — Pre-configured Vivado waveform view (Hann window + AXI4-Stream + transpose banks + status)
+- `sim/stim_s{0,1,2}.hex` & `sim/golden_reference.json` — Pre-generated raw $\lambda/4$ IQ test vectors & golden reference
 - `scripts/build_vivado_bd.tcl` — One-command board-agnostic Vivado builder, simulator, synthesizer, and routed `impl_1` runner
-- `scripts/generate_vectors.py` — Synthetic $\lambda/4$ phased-array IQ generator
+- `scripts/generate_vectors.py` — Synthetic $\lambda/4$ phased-array raw IQ generator
 - `scripts/verify_and_report.py` — Bit-accurate HW-vs-golden verifier & interactive HTML report generator
-- `reports/vivado_bd_screenshot.png` & `reports/spatial_2dfft_bd.pdf` — Native Vivado 2024.2 Block Design diagram
-- `reports/xsim_waveform_handshake.png` — Vivado `xsim` AXI4-Stream handshake & backpressure waveform capture
+- `reports/vivado_bd_screenshot.png` & `reports/spatial_2dfft_bd.pdf` — Native Vivado 2024.2 5-stage Block Design diagram
+- `reports/xsim_waveform_handshake.png` — Vivado `xsim` AXI4-Stream handshake, Hann taper & backpressure waveform capture
 - `reports/zuboard_ila_capture.png` & `reports/silicon_hil_summary.json` — Live ZUBoard 1CG 250 MHz hardware ILA capture & silicon parity receipt
 - `reports/vivado_2dfft_verification.html` — Self-contained interactive Plotly verification report
 - `reports/utilization_impl.txt`, `reports/timing_impl.txt`, `reports/utilization_synth.txt`, `reports/timing_synth.txt`, `reports/metrics.json` — Raw Vivado synthesis, routed implementation & verification logs

@@ -1,8 +1,8 @@
 ################################################################################
 # Vivado 2024.2 Reproducible Build & Simulation Script
 # Project : Streaming 2D Spatial FFT Phased-Array Angle-of-Arrival Heatmap Demo
-# Pipeline: s_axis_iq -> xfft_row (64-pt) -> axis_transpose_64x64 ->
-#           xfft_col (64-pt) -> axis_mag2_power -> m_axis_pwr
+# Pipeline: s_axis_iq -> axis_hann_window_64x64 -> xfft_row (64-pt) ->
+#           axis_transpose_64x64 -> xfft_col (64-pt) -> axis_mag2_power -> m_axis_pwr
 #
 # Usage (no specific FPGA board required — works with any installed Xilinx part):
 #   vivado -mode batch -source scripts/build_vivado_bd.tcl
@@ -69,6 +69,7 @@ create_project -force $proj_name "$vivado_dir/$proj_name" -part $target_part
 
 # Add synthesizable RTL modules
 add_files -norecurse [list \
+    "$rtl_dir/axis_hann_window_64x64.v" \
     "$rtl_dir/axis_transpose_64x64.v" \
     "$rtl_dir/axis_mag2_power.v" \
 ]
@@ -87,9 +88,13 @@ set m_axis_pwr [create_bd_intf_port -mode Master -vlnv xilinx.com:interface:axis
 set_property -dict [list CONFIG.TDATA_NUM_BYTES {4} CONFIG.HAS_TLAST {1} CONFIG.HAS_TREADY {1}] $s_axis_iq
 set_property CONFIG.ASSOCIATED_BUSIF {s_axis_iq:m_axis_pwr} $aclk
 
-# Overflow status ports
+# Control & overflow status ports
+set win_en    [create_bd_port -dir I win_en]
 set row_ovflo [create_bd_port -dir O row_ovflo]
 set col_ovflo [create_bd_port -dir O col_ovflo]
+
+# 0. Streaming 2D Separable Hann Window (RTL Module Reference)
+set hann_win_0 [create_bd_cell -type module -reference axis_hann_window_64x64 hann_win_0]
 
 # 1. Row FFT: Xilinx Fast Fourier Transform IP v9.1 (64-pt Pipelined Streaming)
 set xfft_row [create_bd_cell -type ip -vlnv xilinx.com:ip:xfft:9.1 xfft_row]
@@ -148,11 +153,13 @@ set cfg_valid [create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 fft_cf
 set_property -dict [list CONFIG.CONST_WIDTH {1} CONFIG.CONST_VAL {1}] $cfg_valid
 
 # Connect AXI4-Stream Data Pipeline
-connect_bd_intf_net $s_axis_iq [get_bd_intf_pins xfft_row/S_AXIS_DATA]
-connect_bd_intf_net [get_bd_intf_pins xfft_row/M_AXIS_DATA]   [get_bd_intf_pins transpose_0/s_axis]
-connect_bd_intf_net [get_bd_intf_pins transpose_0/m_axis]     [get_bd_intf_pins xfft_col/S_AXIS_DATA]
-connect_bd_intf_net [get_bd_intf_pins xfft_col/M_AXIS_DATA]   [get_bd_intf_pins mag2_pwr_0/s_axis]
-connect_bd_intf_net [get_bd_intf_pins mag2_pwr_0/m_axis]      $m_axis_pwr
+connect_bd_intf_net $s_axis_iq [get_bd_intf_pins hann_win_0/s_axis]
+connect_bd_intf_net [get_bd_intf_pins hann_win_0/m_axis]       [get_bd_intf_pins xfft_row/S_AXIS_DATA]
+connect_bd_intf_net [get_bd_intf_pins xfft_row/M_AXIS_DATA]    [get_bd_intf_pins transpose_0/s_axis]
+connect_bd_intf_net [get_bd_intf_pins transpose_0/m_axis]      [get_bd_intf_pins xfft_col/S_AXIS_DATA]
+connect_bd_intf_net [get_bd_intf_pins xfft_col/M_AXIS_DATA]    [get_bd_intf_pins mag2_pwr_0/s_axis]
+connect_bd_intf_net [get_bd_intf_pins mag2_pwr_0/m_axis]       $m_axis_pwr
+connect_bd_net $win_en [get_bd_pins hann_win_0/win_en]
 
 # Connect FFT config ports
 connect_bd_net [get_bd_pins fft_cfg_tdata/dout]  [get_bd_pins xfft_row/s_axis_config_tdata]  [get_bd_pins xfft_col/s_axis_config_tdata]
@@ -176,12 +183,14 @@ connect_bd_net [get_bd_pins slice_col_ovf/Dout] $col_ovflo
 
 # Connect Clocks and Resets
 connect_bd_net $aclk \
+    [get_bd_pins hann_win_0/aclk] \
     [get_bd_pins xfft_row/aclk] \
     [get_bd_pins transpose_0/aclk] \
     [get_bd_pins xfft_col/aclk] \
     [get_bd_pins mag2_pwr_0/aclk]
 
 connect_bd_net $aresetn \
+    [get_bd_pins hann_win_0/aresetn] \
     [get_bd_pins xfft_row/aresetn] \
     [get_bd_pins transpose_0/aresetn] \
     [get_bd_pins xfft_col/aresetn] \

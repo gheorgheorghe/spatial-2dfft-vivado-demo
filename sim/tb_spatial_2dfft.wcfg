@@ -12,16 +12,16 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="89100.000 ns"></ZoomStartTime>
-      <ZoomEndTime time="89500.000 ns"></ZoomEndTime>
-      <Cursor1Time time="89285.000 ns"></Cursor1Time>
+      <ZoomStartTime time="89120.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="89520.000 ns"></ZoomEndTime>
+      <Cursor1Time time="89305.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="260"></NameColumnWidth>
+      <NameColumnWidth column_width="270"></NameColumnWidth>
       <ValueColumnWidth column_width="110"></ValueColumnWidth>
    </column_width_setting>
    <WVObjectSize size="27" />
-   <wvobject fp_name="divider25" type="divider">
+   <wvobject fp_name="divider28" type="divider">
       <obj_property name="label">Clock &amp; Reset</obj_property>
       <obj_property name="DisplayName">label</obj_property>
    </wvobject>
@@ -33,8 +33,8 @@
       <obj_property name="ElementShortName">aresetn</obj_property>
       <obj_property name="ObjectShortName">aresetn</obj_property>
    </wvobject>
-   <wvobject fp_name="divider28" type="divider">
-      <obj_property name="label">Input Stream (s_axis_iq)</obj_property>
+   <wvobject fp_name="divider31" type="divider">
+      <obj_property name="label">Input Stream &amp; 2D Hann Window (hann_win_0)</obj_property>
       <obj_property name="DisplayName">label</obj_property>
    </wvobject>
    <wvobject type="logic" fp_name="/tb_spatial_2dfft/s_axis_iq_tvalid">
@@ -53,7 +53,11 @@
       <obj_property name="ElementShortName">s_axis_iq_tdata[31:0]</obj_property>
       <obj_property name="ObjectShortName">s_axis_iq_tdata[31:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="divider33" type="divider">
+   <wvobject type="array" fp_name="/tb_spatial_2dfft/dut/spatial_2dfft_bd_i/hann_win_0/m_axis_tdata">
+      <obj_property name="ElementShortName">m_axis_tdata[31:0]</obj_property>
+      <obj_property name="ObjectShortName">m_axis_tdata[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="divider37" type="divider">
       <obj_property name="label">Ping-Pong Transpose (transpose_0)</obj_property>
       <obj_property name="DisplayName">label</obj_property>
    </wvobject>
@@ -73,10 +77,6 @@
       <obj_property name="ElementShortName">s_axis_tvalid</obj_property>
       <obj_property name="ObjectShortName">s_axis_tvalid</obj_property>
    </wvobject>
-   <wvobject type="logic" fp_name="/tb_spatial_2dfft/dut/spatial_2dfft_bd_i/transpose_0/s_axis_tready">
-      <obj_property name="ElementShortName">s_axis_tready</obj_property>
-      <obj_property name="ObjectShortName">s_axis_tready</obj_property>
-   </wvobject>
    <wvobject type="logic" fp_name="/tb_spatial_2dfft/dut/spatial_2dfft_bd_i/transpose_0/m_axis_tvalid">
       <obj_property name="ElementShortName">m_axis_tvalid</obj_property>
       <obj_property name="ObjectShortName">m_axis_tvalid</obj_property>
@@ -89,7 +89,7 @@
       <obj_property name="ElementShortName">m_axis_tlast</obj_property>
       <obj_property name="ObjectShortName">m_axis_tlast</obj_property>
    </wvobject>
-   <wvobject fp_name="divider42" type="divider">
+   <wvobject fp_name="divider45" type="divider">
       <obj_property name="label">Output Power Heatmap (m_axis_pwr)</obj_property>
       <obj_property name="DisplayName">label</obj_property>
    </wvobject>
@@ -110,7 +110,7 @@
       <obj_property name="ObjectShortName">m_axis_pwr_tdata[31:0]</obj_property>
       <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="divider47" type="divider">
+   <wvobject fp_name="divider50" type="divider">
       <obj_property name="label">Overflow &amp; Frame Status</obj_property>
       <obj_property name="DisplayName">label</obj_property>
    </wvobject>
