@@ -1,0 +1,19 @@
+{
+  "board": "Avnet ZUBoard 1CG",
+  "part": "xczu1cg-sbva484-1-e",
+  "clock_mhz": 250.0,
+  "bitstream_wns_ns": 0.735,
+  "bitstream_whs_ns": 0.010,
+  "magic_reg": "0x32444646",
+  "total_bins_checked": 12288,
+  "exact_bit_matches_vs_xsim": 12288,
+  "bit_mismatches_vs_xsim": 0,
+  "tlast_ok_frames": 3,
+  "row_overflows": 0,
+  "col_overflows": 0,
+  "cycles_with_1_in_17_backpressure": 8899,
+  "latency_us_with_backpressure": 35.60,
+  "cycles_unthrottled": 8643,
+  "latency_us_unthrottled": 34.57,
+  "sustained_pingpong_kfps_250mhz": 61.04
+}

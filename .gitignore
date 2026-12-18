@@ -1,0 +1,9 @@
+vivado/
+hw_hil/
+.Xil/
+*.jou
+*.log
+*.str
+sim/sim_out_*.hex
+__pycache__/
+*.pyc
