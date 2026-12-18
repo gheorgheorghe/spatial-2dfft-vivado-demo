@@ -45,7 +45,7 @@ Pre-generated raw IQ stimulus vectors (`sim/stim_s0.hex` through `sim/stim_s3.he
 ```bash
 # Adjust path to match your Vivado install (tested on 2024.2; compatible with 2022.x–2024.x)
 source /tools/Xilinx/Vivado/2024.2/settings64.sh
-cd spatial-2dfft-vivado-demo   # (or blitz_vivado_2dfft_demo if unzipped)
+cd spatial-2dfft-vivado-demo
 ```
 
 ### Step 2 — Run Build, `xsim`, Synthesis & Routed `impl_1`
