@@ -52,6 +52,19 @@ SCENARIOS = [
         ],
         "noise_sigma": 0.015,
     },
+    {
+        "id": "s3",
+        "name": "5-Drone Swarm (Multi-Target Resolution & Dynamic Range)",
+        "desc": "Five simultaneous drones spanning all four quadrants across a 12 dB power range, including a closely spaced lead/wingman pair testing Hann-tapered angular resolution and zero-overflow fixed-point scaling.",
+        "targets": [
+            {"label": "Swarm Lead (0 dB)",    "theta_deg": 22.0, "phi_deg": 30.0,   "amp": 0.28, "phase_rad": 0.2},
+            {"label": "Wingman (-3 dB)",      "theta_deg": 46.0, "phi_deg": 62.0,   "amp": 0.20, "phase_rad": -1.1},
+            {"label": "Flanker W (-6 dB)",    "theta_deg": 42.0, "phi_deg": 155.0,  "amp": 0.14, "phase_rad": 2.0},
+            {"label": "Flanker S (-9 dB)",    "theta_deg": 52.0, "phi_deg": -110.0, "amp": 0.10, "phase_rad": -0.4},
+            {"label": "Scout (-12 dB)",       "theta_deg": 38.0, "phi_deg": -32.0,  "amp": 0.07, "phase_rad": 1.5},
+        ],
+        "noise_sigma": 0.012,
+    },
 ]
 
 # 2D Hann window over the 16x16 active aperture

@@ -11,7 +11,7 @@ module tb_spatial_2dfft;
 
     localparam integer N_FFT      = 64;
     localparam integer FRAME_SIZE = N_FFT * N_FFT; // 4096
-    localparam integer NUM_FRAMES = 3;
+    localparam integer NUM_FRAMES = 4;
 
     reg         aclk    = 1'b0;
     reg         aresetn = 1'b0;
@@ -125,16 +125,18 @@ module tb_spatial_2dfft;
         $readmemh("SIM_DIR_PLACEHOLDER/stim_s0.hex", stim_mem[0]);
         $readmemh("SIM_DIR_PLACEHOLDER/stim_s1.hex", stim_mem[1]);
         $readmemh("SIM_DIR_PLACEHOLDER/stim_s2.hex", stim_mem[2]);
+        $readmemh("SIM_DIR_PLACEHOLDER/stim_s3.hex", stim_mem[3]);
 
         // Hold reset for 20 cycles (Xilinx xfft requires >= 2 cycles active-low)
         repeat (20) @(posedge aclk);
         aresetn = 1'b1;
         repeat (10) @(posedge aclk);
 
-        // Stream all 3 scenarios back-to-back (tests ping-pong transpose!)
+        // Stream all 4 scenarios back-to-back (tests ping-pong transpose!)
         send_frame(0);
         send_frame(1);
         send_frame(2);
+        send_frame(3);
 
         // Wait for all 3 output frames to drain
         wait (rx_frame == NUM_FRAMES);
@@ -159,7 +161,7 @@ module tb_spatial_2dfft;
         $display("========================================================");
         if (rx_frame == NUM_FRAMES && tlast_ok_cnt == NUM_FRAMES &&
             ovflo_row_cnt == 0 && ovflo_col_cnt == 0) begin
-            $display("PASS: All 3 2D FFT frames completed with zero overflow.");
+            $display("PASS: All 4 2D FFT frames completed with zero overflow.");
         end else begin
             $display("FAIL: Check counts/overflows above.");
         end

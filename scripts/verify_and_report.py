@@ -242,7 +242,7 @@ def build_html(payload: dict) -> str:
         hil_html = (
             f'<section class="panel">'
             f'<h2>Real-Silicon Hardware-in-the-Loop Verification (Avnet ZUBoard 1CG)</h2>'
-            f'<p class="sc-desc">While the core block design remains completely board-independent, we also wrapped the untouched pipeline inside a ZUBoard hardware-in-the-loop harness clocked at 250 MHz and executed all three array scenarios on live silicon over JTAG. Every captured output bin matched Vivado simulation bit for bit with zero overflows and valid frame termination.</p>'
+            f'<p class="sc-desc">While the core block design remains completely board-independent, we also wrapped the untouched pipeline inside a ZUBoard hardware-in-the-loop harness clocked at 250 MHz and executed all four array scenarios on live silicon over JTAG. Every captured output bin matched Vivado simulation bit for bit with zero overflows and valid frame termination.</p>'
             f'<div class="kpi-grid" style="margin-bottom:14px;">'
             f'<div class="kpi"><div class="kpi-label">Silicon Bit Parity</div><div class="kpi-val ok">{sil["exact_bit_matches_vs_xsim"]:,} / {sil["total_bins_checked"]:,}</div><div class="kpi-sub">0 mismatches vs. Vivado xsim</div></div>'
             f'<div class="kpi"><div class="kpi-label">Live Clock &amp; Timing</div><div class="kpi-val ok">{sil["clock_mhz"]:.0f} MHz</div><div class="kpi-sub">WNS +{sil["bitstream_wns_ns"]:.3f} ns · WHS +{sil["bitstream_whs_ns"]:.3f} ns</div></div>'
@@ -392,7 +392,7 @@ def build_html(payload: dict) -> str:
   </section>
 
   <section class="panel">
-    <h2>Spot-Check Summary Across All Three λ/4 Array Scenarios</h2>
+    <h2>Spot-Check Summary Across All Four λ/4 Array Scenarios</h2>
     <p class="sc-desc">Each frame streams a Hann-windowed quarter-wavelength array zero-padded to a square grid through Vivado simulation. Periodic downstream backpressure on the output stream verifies lossless handshaking across consecutive frames.</p>
     <table>
       <thead>

@@ -22,10 +22,10 @@
     "bitstream_wns_ns": 0.249,
     "bitstream_whs_ns": 0.01,
     "magic_reg": "0x32444646",
-    "total_bins_checked": 12288,
-    "exact_bit_matches_vs_xsim": 12288,
+    "total_bins_checked": 16384,
+    "exact_bit_matches_vs_xsim": 16384,
     "bit_mismatches_vs_xsim": 0,
-    "tlast_ok_frames": 3,
+    "tlast_ok_frames": 4,
     "row_overflows": 0,
     "col_overflows": 0,
     "cycles_with_1_in_17_backpressure": 8901,
@@ -130,6 +130,68 @@
       "noise_floor_db": -49.5,
       "zmin_db": -53.5,
       "slice_v": 0.3125
+    },
+    {
+      "id": "s3",
+      "name": "5-Drone Swarm (Multi-Target Resolution & Dynamic Range)",
+      "desc": "Five simultaneous drones spanning all four quadrants across a 12 dB power range, including a closely spaced lead/wingman pair testing Hann-tapered angular resolution and zero-overflow fixed-point scaling.",
+      "targets": [
+        {
+          "label": "Swarm Lead (0 dB)",
+          "theta_deg": 22.0,
+          "phi_deg": 30.0,
+          "amp": 0.28,
+          "phase_rad": 0.2,
+          "u": 0.32441882632332825,
+          "v": 0.18730329670795598
+        },
+        {
+          "label": "Wingman (-3 dB)",
+          "theta_deg": 46.0,
+          "phi_deg": 62.0,
+          "amp": 0.2,
+          "phase_rad": -1.1,
+          "u": 0.3377095802390772,
+          "v": 0.6351393451566331
+        },
+        {
+          "label": "Flanker W (-6 dB)",
+          "theta_deg": 42.0,
+          "phi_deg": 155.0,
+          "amp": 0.14,
+          "phase_rad": 2.0,
+          "u": -0.6064382790875885,
+          "v": 0.2827868137368809
+        },
+        {
+          "label": "Flanker S (-9 dB)",
+          "theta_deg": 52.0,
+          "phi_deg": -110.0,
+          "amp": 0.1,
+          "phase_rad": -0.4,
+          "u": -0.26951555089073925,
+          "v": -0.7404878902641794
+        },
+        {
+          "label": "Scout (-12 dB)",
+          "theta_deg": 38.0,
+          "phi_deg": -32.0,
+          "amp": 0.07,
+          "phase_rad": 1.5,
+          "u": 0.522110542026781,
+          "v": -0.32625087602130226
+        }
+      ],
+      "peak_match": true,
+      "hw_peak_u": 0.3125,
+      "hw_peak_v": 0.1875,
+      "ref_peak_u": 0.3125,
+      "ref_peak_v": 0.1875,
+      "sqnr_db": 64.57,
+      "nrmse_pct": 0.0079,
+      "noise_floor_db": -47.0,
+      "zmin_db": -51.0,
+      "slice_v": 0.1875
     }
   ]
 }

@@ -39,7 +39,7 @@ A curated Vivado waveform configuration ([`sim/tb_spatial_2dfft.wcfg`](sim/tb_sp
 
 ## How to Run & Simulate on Your Machine (No Board Required)
 
-Pre-generated raw IQ stimulus vectors (`sim/stim_s0.hex`, `sim/stim_s1.hex`, `sim/stim_s2.hex`) and golden references (`sim/golden_reference.json`) are already bundled, so **you only need Vivado to build, simulate, and route** (Python + NumPy is only needed if you want to edit target angles or regenerate the HTML comparison report).
+Pre-generated raw IQ stimulus vectors (`sim/stim_s0.hex` through `sim/stim_s3.hex`, including a 5-drone swarm) and golden references (`sim/golden_reference.json`) are already bundled, so **you only need Vivado to build, simulate, and route** (Python + NumPy is only needed if you want to edit target angles or regenerate the HTML comparison report).
 
 ### Step 1 — Source Vivado (Linux)
 ```bash
@@ -69,11 +69,11 @@ vivado -mode batch -source scripts/build_vivado_bd.tcl -tclargs xczu28dr-ffvg151
 During `xsim`, the testbench (`sim/tb_spatial_2dfft.sv`) streams all 3 raw IQ scenarios back-to-back with `win_en = 1` under periodic downstream `m_axis_pwr_tready` backpressure, checks both `row_ovflo` and `col_ovflo`, and prints:
 ```text
 SIMULATION SUMMARY:
-  Frames captured : 3 / 3
-  Frame TLAST OK  : 3 / 3
+  Frames captured : 4 / 4
+  Frame TLAST OK  : 4 / 4
   Row FFT ovflo   : 0
   Col FFT ovflo   : 0
-PASS: All 3 2D FFT frames completed with zero overflow.
+PASS: All 4 2D FFT frames completed with zero overflow.
 ```
 
 ### Step 3 — Inspect the Block Design & Waveforms in Vivado GUI (Optional)
@@ -101,9 +101,9 @@ To modify target angles, SNR, or add emitters, edit `SCENARIOS` in `scripts/gene
 
 | Metric | Verified Result |
 |---|---|
-| **`xsim` Frames / `TLAST` / Overflows** | `3/3` captured · `3/3` `TLAST` OK · `0` overflows · `0` Critical Warnings |
-| **Peak Bin Accuracy (All 3 Scenarios)** | **Exact 0-bin match** vs. floating-point NumPy `fft2` |
-| **Fixed-Point Magnitude SQNR / NRMSE** | `66.2 – 66.7 dB` SQNR (`0.0048 – 0.0052%` NRMSE) with on-FPGA 2D Hann window |
+| **`xsim` Frames / `TLAST` / Overflows** | `4/4` captured · `4/4` `TLAST` OK · `0` overflows · `0` Critical Warnings |
+| **Peak Bin Accuracy (All 4 Scenarios)** | **Exact 0-bin match** vs. floating-point NumPy `fft2` (incl. 5-drone swarm) |
+| **Fixed-Point Magnitude SQNR / NRMSE** | `64.6 – 66.7 dB` SQNR (`0.0048 – 0.0079%` NRMSE) with on-FPGA 2D Hann window |
 | **Routed CLB LUTs / Flip-Flops (`impl_1`)** | `3,254` (`8.69%`) / `5,881` (`7.85%`) |
 | **Routed Block RAM / DSP48E2 (`impl_1`)** | `8.5` BRAM Tiles (`7.87%`) / `17` DSP48E2 (`7.87%`) |
 | **Routed Timing @ 250 MHz (`impl_1`)** | Setup `WNS = +0.595 ns` · Hold `WHS = +0.019 ns` (`0` failing endpoints, `~294 MHz` routed $F_{\max}$) |
@@ -114,8 +114,8 @@ While `spatial_2dfft_bd` remains completely board-independent, we also wrapped t
 
 | Live Silicon Metric (250 MHz) | Measured on `xczu1cg-sbva484-1-e` |
 |---|---|
-| **Real Silicon vs. Vivado `xsim` Parity** | **`12,288 / 12,288` bins exact bit-for-bit match** (`0` mismatches across all 3 raw-IQ scenarios) |
-| **Hardware Overflow & Framing Checks** | `3/3` `TLAST` OK · `0` row overflows · `0` col overflows (under 1-in-17 backpressure) |
+| **Real Silicon vs. Vivado `xsim` Parity** | **`16,384 / 16,384` bins exact bit-for-bit match** (`0` mismatches across all 4 raw-IQ scenarios incl. 5-drone swarm) |
+| **Hardware Overflow & Framing Checks** | `4/4` `TLAST` OK · `0` row overflows · `0` col overflows (under 1-in-17 backpressure) |
 | **Measured Single-Frame Latency** | `8,645` cycles (`34.58 µs`) unthrottled · `8,901` cycles (`35.60 µs`) with 1-in-17 backpressure |
 | **Sustained Ping-Pong Throughput** | **`61.0 kFPS`** (`1` $64\times64$ heatmap every `4,096` cycles = `16.38 µs` @ 250 MHz) |
 
@@ -131,7 +131,7 @@ While `spatial_2dfft_bd` remains completely board-independent, we also wrapped t
 - `rtl/axis_mag2_power.v` — Synthesizable 2-stage pipelined $I^2 + Q^2$ power detector (Verilog-2001)
 - `sim/tb_spatial_2dfft.sv` — SystemVerilog AXI4-Stream testbench with overflow & backpressure checks
 - `sim/tb_spatial_2dfft.wcfg` — Pre-configured Vivado waveform view (Hann window + AXI4-Stream + transpose banks + status)
-- `sim/stim_s{0,1,2}.hex` & `sim/golden_reference.json` — Pre-generated raw $\lambda/4$ IQ test vectors & golden reference
+- `sim/stim_s{0,1,2,3}.hex` & `sim/golden_reference.json` — Pre-generated raw $\lambda/4$ IQ test vectors (1, 2, grazing, and 5-drone swarm) & golden reference
 - `scripts/build_vivado_bd.tcl` — One-command board-agnostic Vivado builder, simulator, synthesizer, and routed `impl_1` runner
 - `scripts/generate_vectors.py` — Synthetic $\lambda/4$ phased-array raw IQ generator
 - `scripts/verify_and_report.py` — Bit-accurate HW-vs-golden verifier & interactive HTML report generator
